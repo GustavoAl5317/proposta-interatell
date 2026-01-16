@@ -2,1096 +2,488 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
-  <title>INTERATELL • Gerador de Propostas (Wizard — Produtos & Serviços)</title>
-  <script src="https://api.bitrix24.com/api/v1/"></script>
+  <title>INTERATELL • Gerador de Propostas</title>
+
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <link rel="stylesheet" href="./style.css">
+  <script src="https://api.bitrix24.com/api/v1/"></script>
+
+  <link rel="stylesheet" href="./css/style.css">
+  <link rel="stylesheet" href="./css/renderProduct.css">
 </head>
 <body>
-  <!-- ESQUERDA -->
-  <div class="sidebar" id="sidebar">
-    <div class="sidebar-header">
-      <div class="app-title">INTERATELL • Gerador de Propostas</div>
-      <div class="user-box" id="user-info">Carregando usuário...</div>
-      <div class="search-box">
-        <input id="search-deal" class="input" placeholder="Buscar negócio..." />
-        <button class="btn" id="btn-search">OK</button>
-      </div>
+
+<!-- ===================== -->
+<!-- SIDEBAR (ESQUERDA) -->
+<!-- ===================== -->
+<div class="sidebar" id="sidebar">
+  <div class="sidebar-header">
+    <div class="app-title">INTERATELL • Gerador de Propostas</div>
+    <div class="user-box" id="user-info">Carregando usuário...</div>
+
+    <div class="search-box">
+      <input id="search-deal" class="input" placeholder="Buscar negócio..." />
+      <button class="btn" id="btn-search">OK</button>
     </div>
-    <div class="deal-list" id="deal-list">Carregando negócios...</div>
   </div>
 
-  <!-- DIREITA -->
-  <div class="content">
-    <div class="top-line">
-      <h2>Gerador de Propostas</h2>
-      <button class="btn-secondary" id="btn-list-templates">🔍 Listar templates CRM</button>
+  <div class="deal-list" id="deal-list">Carregando negócios...</div>
+</div>
+
+<!-- ===================== -->
+<!-- CONTEÚDO (DIREITA) -->
+<!-- ===================== -->
+<div class="content">
+
+  <div class="top-line">
+    <h2>Gerador de Propostas</h2>
+    <button class="btn-secondary" id="btn-list-templates">🔍 Templates CRM</button>
+  </div>
+
+  <div class="status-bar" id="status-bar">
+    Selecione um negócio ao lado para começar.
+  </div>
+
+  <!-- ===================== -->
+  <!-- STEPPER -->
+  <!-- ===================== -->
+  <div class="section">
+    <div class="stepper" id="stepper">
+      <div class="step" data-step="5"><div class="dot">1</div><div>Versão</div></div>
+      <div class="step" data-step="1"><div class="dot">2</div><div>Negócio</div></div>
+      <div class="step" data-step="2"><div class="dot">3</div><div>Cliente / Fornecedor</div></div>
+      <div class="step step-products" data-step="3"><div class="dot">4</div><div>Produtos / Serviços</div></div>
+      <div class="step" data-step="4"><div class="dot">5</div><div>Prazos</div></div>
+      <div class="step" data-step="6"><div class="dot">6</div><div>Revisão</div></div>
+    </div>
+  </div>
+
+  <!-- ===================== -->
+  <!-- STEP 5 - VERSÃO (PRIMEIRO) -->
+  <!-- ===================== -->
+  <div class="section" id="step-5" style="display:none;">
+    <div class="section-title">Versão</div>
+    <div class="section-subtitle">
+      Selecione um negócio primeiro. Se houver versões existentes, você pode escolher uma para carregar os dados ou começar do zero.
     </div>
 
-    <div class="status-bar" id="status-bar">Selecione um negócio ao lado para começar.</div>
+    <div id="versions-container" style="margin-top:20px;"></div>
+    <div id="proposal-alteracao-wrap" style="margin-top:20px;"></div>
 
-    <!-- STEPPER -->
-    <div class="section">
-      <div class="stepper" id="stepper">
-        <div class="step" data-step="1"><div class="dot">1</div><div>Negócio</div></div>
-        <div class="step" data-step="2"><div class="dot">2</div><div>Cliente</div></div>
-        <div class="step step-products" data-step="3"><div class="dot">3</div><div>Produtos</div></div>
-        <div class="step step-services" data-step="4"><div class="dot">4</div><div>Serviços</div></div>
-        <div class="step" data-step="5"><div class="dot">5</div><div>Revisão & Geração</div></div>
+    <div class="wizard-nav">
+      <button class="btn btn-ghost" disabled>◀ Voltar</button>
+      <button class="btn btn-next" data-next="1">Próximo ▶</button>
+    </div>
+  </div>
+
+  <!-- ===================== -->
+  <!-- STEP 1 -->
+  <!-- ===================== -->
+  <div class="section" id="step-1" style="display:none;">
+    <div class="section-title">Dados do negócio</div>
+
+    <div class="grid2">
+      <div class="field"><div class="label">Título</div><div class="value" id="deal-title">—</div></div>
+      <div class="field"><div class="label">ID</div><div class="value" id="deal-id">—</div></div>
+      <div class="field"><div class="label">Valor</div><div class="value" id="deal-opportunity">—</div></div>
+      <div class="field"><div class="label">Empresa</div><div class="value" id="deal-company">—</div></div>
+    </div>
+
+    <div id="proposal-objective-wrap-step1" style="margin-top:20px;"></div>
+
+    <div class="wizard-nav">
+      <button class="btn btn-ghost btn-prev" data-prev="5">◀ Voltar</button>
+      <button class="btn btn-next" data-next="2">Próximo ▶</button>
+    </div>
+  </div>
+
+  <!-- ===================== -->
+  <!-- STEP 2 - CLIENTE / FORNECEDOR -->
+  <!-- ===================== -->
+  <div class="section" id="step-2" style="display:none;">
+    <div class="section-title">Cliente / Fornecedor</div>
+
+    <!-- CLIENTE -->
+    <div class="section-subtitle" style="margin-top:0;font-weight:600;font-size:16px;color:#1f2937;">
+      📋 Dados do Cliente
+    </div>
+    <div class="section-subtitle" style="margin-top:0;">
+      Dados carregados automaticamente da Empresa e do Contato no CRM.
+    </div>
+
+    <div class="grid2">
+      <div class="field"><div class="label">Razão Social</div><div class="value" id="cli-empresa-razao">—</div></div>
+      <div class="field"><div class="label">CNPJ</div><div class="value" id="cli-empresa-cnpj">—</div></div>
+    </div>
+
+    <div class="grid2" style="margin-top:8px;">
+      <div class="field"><div class="label">IE</div><div class="value" id="cli-empresa-ie">—</div></div>
+      <div class="field"><div class="label">Isenção ICMS</div><div class="value" id="cli-isento">—</div></div>
+    </div>
+
+    <!-- Cidade/UF ocupando a linha inteira -->
+    <div class="grid2" style="margin-top:8px;">
+      <div class="field" style="grid-column: 1 / -1;">
+        <div class="label">Cidade / UF</div>
+        <div class="value" id="cli-empresa-cidadeuf">—</div>
       </div>
     </div>
 
-    <!-- STEP 1 -->
-    <div class="section" id="step-1" style="display:none;">
-      <div class="section-title">Dados do negócio</div>
+    <!-- Separador visual -->
+    <div style="height:2px;background:linear-gradient(to right, transparent, #e5e7eb, transparent);margin:30px 0;"></div>
+
+    <!-- FORNECEDOR -->
+      <div class="section-subtitle" style="margin-top:0;font-weight:600;font-size:16px;color:#1f2937;">
+      🏭 Dados do Fornecedor
+    </div>
+    <div class="section-subtitle" style="margin-top:0;">
+      Informe o CNPJ do fornecedor para consultar os dados automaticamente.
+    </div>
+
+    <div style="margin-bottom:20px;">
+      <div class="field">
+        <div class="label">CNPJ do Fornecedor *</div>
+        <div style="display:flex;gap:10px;align-items:center;">
+          <input id="fornecedor-cnpj" class="form-input" placeholder="00.000.000/0000-00" style="flex:1;">
+          <button class="btn-secondary" id="btn-consultar-fornecedor">🔍 Consultar CNPJ</button>
+        </div>
+        <div id="fornecedor-status" style="margin-top:8px;font-size:12px;color:#666;"></div>
+      </div>
+    </div>
+
+    <div id="fornecedor-dados" style="display:none;">
       <div class="grid2">
-        <div class="field"><div class="label">Título</div><div class="value" id="deal-title">-</div></div>
-        <div class="field"><div class="label">ID</div><div class="value" id="deal-id">-</div></div>
-        <div class="field"><div class="label">Valor</div><div class="value" id="deal-opportunity">-</div></div>
-        <div class="field"><div class="label">Empresa</div><div class="value" id="deal-company">-</div></div>
+        <div class="field">
+          <div class="label">Razão Social</div>
+          <div class="value" id="fornecedor-razao-social">—</div>
+        </div>
+        <div class="field">
+          <div class="label">Nome Fantasia</div>
+          <div class="value" id="fornecedor-nome-fantasia">—</div>
+        </div>
       </div>
-      <div class="wizard-nav">
-        <button class="btn-ghost btn" disabled>◀ Voltar</button>
-        <button class="btn btn-next" data-next="2">Próximo ▶</button>
+
+      <div class="grid2" style="margin-top:8px;">
+        <div class="field">
+          <div class="label">CNPJ</div>
+          <div class="value" id="fornecedor-cnpj-display">—</div>
+        </div>
+        <div class="field">
+          <div class="label">Inscrição Estadual</div>
+          <div class="value" id="fornecedor-ie">—</div>
+        </div>
+      </div>
+
+      <div class="grid2" style="margin-top:8px;">
+        <div class="field">
+          <div class="label">Endereço</div>
+          <div class="value" id="fornecedor-endereco">—</div>
+        </div>
+        <div class="field">
+          <div class="label">Cidade / UF</div>
+          <div class="value" id="fornecedor-cidade-uf">—</div>
+        </div>
+      </div>
+
+      <div class="grid2" style="margin-top:8px;">
+        <div class="field">
+          <div class="label">CEP</div>
+          <div class="value" id="fornecedor-cep">—</div>
+        </div>
+        <div class="field">
+          <div class="label">Telefone</div>
+          <div class="value" id="fornecedor-telefone">—</div>
+        </div>
+      </div>
+
+      <div class="grid2" style="margin-top:8px;">
+        <div class="field" style="grid-column: 1 / -1;">
+          <div class="label">Email</div>
+          <div class="value" id="fornecedor-email">—</div>
+        </div>
       </div>
     </div>
 
-    <!-- STEP 2 -->
-    <div class="section" id="step-2" style="display:none;">
-      <div class="section-title">Opções do cliente</div>
-      <div class="section-subtitle">Defina faturamento, isenção e se a proposta terá Produtos, Serviços ou ambos.</div>
+    <div class="wizard-nav">
+      <button class="btn btn-ghost btn-prev" data-prev="1">◀ Voltar</button>
+      <button class="btn btn-next" data-next="3">Próximo ▶</button>
+    </div>
+  </div>
 
-      <div class="grid2">
-        <div class="field">
-          <div class="label">Local de faturamento</div>
-          <label style="display:flex;gap:8px;align-items:center;margin-bottom:6px;">
-            <input type="radio" name="fat_uf_mode" value="SP" id="opt-sp" />
-            <span>São Paulo (SP)</span>
-          </label>
-          <label style="display:flex;gap:8px;align-items:center;">
-            <input type="radio" name="fat_uf_mode" value="OUTRO" id="opt-outro" />
-            <span>Outro estado</span>
-            <select id="fat-uf" class="form-select" style="margin-left:8px;min-width:110px;">
-              <option value="">UF</option>
-              <option>AC</option><option>AL</option><option>AP</option><option>AM</option><option>BA</option>
-              <option>CE</option><option>DF</option><option>ES</option><option>GO</option><option>MA</option>
-              <option>MT</option><option>MS</option><option>MG</option><option>PA</option><option>PB</option>
-              <option>PR</option><option>PE</option><option>PI</option><option>RJ</option><option>RN</option>
-              <option>RS</option><option>RO</option><option>RR</option><option>SC</option><option>SE</option><option>TO</option>
-            </select>
-          </label>
-          <div class="hint" id="fat-uf-hint">Preencho automaticamente pela UF da empresa quando possível.</div>
-        </div>
-
-        <div class="field">
-          <div class="label">Isenção de ICMS</div>
-          <label style="display:flex;gap:8px;align-items:center;">
-            <input type="checkbox" id="isento-icms" /> Cliente é isento
-          </label>
-          <div class="hint">Pode sincronizar com campo da Empresa (ex.: UF_CRM_ISENTO_ICMS).</div>
-        </div>
-      </div>
-
-      <div class="grid2" style="margin-top:10px;">
-        <div class="field">
-          <div class="label">Escopo da proposta</div>
-          <label style="display:flex;gap:8px;align-items:center;margin-bottom:6px;">
-            <input type="checkbox" id="toggle-has-products" checked /> Incluir Produtos
-          </label>
-          <label style="display:flex;gap:8px;align-items:center;">
-            <input type="checkbox" id="toggle-has-services" checked /> Incluir Serviços
-          </label>
-          <div class="hint">Se desmarcar um, o passo correspondente some.</div>
-        </div>
-        <div class="field">
-          <div class="label">Resumo</div>
-          <div class="value" id="cliente-resumo">—</div>
-        </div>
-      </div>
-
-      <div class="wizard-nav">
-        <button class="btn btn-ghost btn-prev" data-prev="1">◀ Voltar</button>
-        <button class="btn btn-next" data-next="3">Próximo ▶</button>
-      </div>
+  <!-- ===================== -->
+  <!-- STEP 3 - PRODUTOS / SERVIÇOS -->
+  <!-- ===================== -->
+  <div class="section" id="step-3" style="display:none;">
+    <div class="section-title">Produtos / Serviços</div>
+    <div class="section-subtitle">
+      Selecione os produtos e serviços. O tipo (HW / SW / LC / SRV) é definido automaticamente pelo cadastro.
     </div>
 
-    <!-- STEP 3 -->
-    <div class="section" id="step-3" style="display:none;">
-      <div class="section-title">Produtos</div>
-      <div class="section-subtitle">Busque, selecione e atribua cada item a um grupo (bundle).</div>
-
+    <!-- ========== PRODUTOS ========== -->
+    <div style="margin-bottom:30px;">
+      <div class="section-subtitle" style="margin-top:0;font-weight:600;font-size:16px;color:#1f2937;">
+        📦 Produtos / Serviços de Terceiros
+      </div>
       <div style="display:flex;gap:10px;align-items:center;margin-bottom:10px;flex-wrap:wrap;">
-        <input id="product-search" class="form-input" placeholder="Buscar produto por nome..." style="flex:1;min-width:180px;">
+        <input id="product-search" class="form-input" placeholder="Buscar produto..." style="flex:1;">
         <button class="btn-secondary" id="btn-load-products">🔎 Buscar</button>
-        <div style="display:flex;gap:6px;align-items:center;">
-          <input id="new-group-name" class="form-input" placeholder="Novo grupo..." style="width:140px;">
-          <button class="btn-secondary" id="btn-add-group">➕ Grupo</button>
-        </div>
       </div>
 
-      <div id="group-chips" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;"></div>
+      <div id="group-chips" style="margin-bottom:8px;"></div>
       <div id="product-container">—</div>
-      <button class="btn-secondary" id="btn-load-more-products" style="margin-top:8px;display:none;">⬇️ Carregar mais</button>
+
       <div id="group-summary" style="margin-top:14px;"></div>
-      <p style="font-size:11px;color:#666;margin-top:5px;">*Se não escolher grupo, o item fica em <strong>Sem grupo</strong>.</p>
-
-      <div class="wizard-nav">
-        <button class="btn btn-ghost btn-prev" data-prev="2">◀ Voltar</button>
-        <button class="btn btn-next" data-next="4">Próximo ▶</button>
-      </div>
     </div>
 
-    <!-- STEP 4 -->
-    <div class="section" id="step-4" style="display:none;">
-      <div class="section-title">Serviços</div>
-      <div class="section-subtitle">Adicione serviços do catálogo (se existirem) ou insira linhas manuais.</div>
+    <!-- Separador visual -->
+    <div style="height:2px;background:linear-gradient(to right, transparent, #e5e7eb, transparent);margin:30px 0;"></div>
 
+    <!-- ========== SERVIÇOS ========== -->
+    <div style="margin-top:30px;">
+      <div class="section-subtitle" style="margin-top:0;font-weight:600;font-size:16px;color:#1f2937;">
+        🔧 Serviços Interatell
+      </div>
       <div style="display:flex;gap:10px;align-items:center;margin-bottom:10px;flex-wrap:wrap;">
-        <input id="service-search" class="form-input" placeholder="Buscar serviço no catálogo (opcional)..." style="flex:1;min-width:220px;">
-        <button class="btn-secondary" id="btn-load-services">🔎 Buscar serviços</button>
+        <input id="service-search" class="form-input" placeholder="Buscar serviço..." style="flex:1;">
+        <button class="btn-secondary" id="btn-load-services">🔎 Buscar</button>
       </div>
+
       <div id="service-catalog-container"></div>
-
-      <div style="margin-top:12px;">
-        <div class="section-subtitle">Linhas manuais</div>
-        <div class="service-list">
-          <div class="service-row header">
-            <div>Serviço (descrição)</div>
-            <div>Grupo</div>
-            <div>Qtd</div>
-            <div>Preço</div>
-            <div>Moeda</div>
-          </div>
-          <div id="service-rows"></div>
-        </div>
-        <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;">
-          <input class="form-input" id="new-svc-desc" placeholder="Descrição do serviço" style="flex:2;min-width:240px;">
-          <select class="form-select" id="new-svc-group" style="min-width:140px;"></select>
-          <input class="form-input" id="new-svc-qtd" type="number" min="1" value="1" style="width:90px;">
-          <input class="form-input" id="new-svc-price" placeholder="Preço" style="width:120px;">
-          <select class="form-select" id="new-svc-currency" style="width:110px;">
-            <option value="BRL">BRL</option>
-            <option value="USD">USD</option>
-          </select>
-          <button class="btn-secondary" id="btn-add-service">➕ Adicionar serviço</button>
-        </div>
-        <div id="service-summary" style="margin-top:10px;font-size:12px;color:#555;"></div>
-      </div>
-
-      <div class="wizard-nav">
-        <button class="btn btn-ghost btn-prev" data-prev="3">◀ Voltar</button>
-        <button class="btn btn-next" data-next="5">Próximo ▶</button>
-      </div>
     </div>
 
-    <!-- STEP 5 -->
-    <div class="section" id="step-5" style="display:none;">
-      <div class="section-title">Revisão & geração</div>
-      <div class="section-subtitle">Revise as opções e gere a proposta.</div>
+    <div class="section-subtitle" style="margin-top:30px;font-weight:600;">
+      Especificações finais por item (automático)
+    </div>
+    <p style="font-size:11px;color:#666;margin-top:4px;">
+      O tipo e o local de faturamento são calculados automaticamente.
+    </p>
 
-      <div class="grid2">
-        <div class="field"><div class="label">Negócio</div><div class="value" id="rev-deal">—</div></div>
-        <div class="field"><div class="label">Cliente</div><div class="value" id="rev-cliente">—</div></div>
-        <div class="field"><div class="label">Faturamento</div><div class="value" id="rev-fat">—</div></div>
-        <div class="field"><div class="label">Isenção</div><div class="value" id="rev-isencao">—</div></div>
-      </div>
+    <div id="final-specs-container" style="margin-top:8px;"></div>
 
-      <button class="btn" id="btn-generate">🚀 Gerar proposta</button>
-      <div id="quote-result" style="margin-top:6px;font-size:12px;"></div>
-      <div id="preview-area" style="display:none;margin-top:10px;">
-        <div class="section-title" style="margin-top:10px;">Pré-visualização do documento</div>
-        <p style="font-size:12px;color:#666;">Seu Bitrix não permite abrir dentro do iframe. Clique abaixo para abrir:</p>
-        <a id="preview-link" href="#" target="_blank" class="btn-secondary">Abrir documento</a>
-      </div>
-
-      <div class="wizard-nav">
-        <button class="btn btn-ghost btn-prev" data-prev="4">◀ Voltar</button>
-        <button class="btn btn-ghost" id="btn-reset">Reiniciar</button>
-      </div>
+    <div class="wizard-nav">
+      <button class="btn btn-ghost btn-prev" data-prev="2">◀ Voltar</button>
+      <button class="btn btn-next" data-next="4">Próximo ▶</button>
     </div>
   </div>
 
-  <script>
-    // ====== CONFIG ======
-    let PRODUCT_GROUPS = ["Sem grupo"];
-    let ACTIVE_GROUP_FILTER = null;
+  <!-- ===================== -->
+  <!-- STEP 4 - PRAZOS -->
+  <!-- ===================== -->
+  <div class="section" id="step-4" style="display:none;">
+    <div class="section-title">Prazos</div>
+    <div class="section-subtitle">
+      Informe a forma de pagamento, o prazo de entrega e os CNPJs de faturamento e entrega.
+    </div>
 
-    const CRM_TEMPLATE_ID = 39;
-    const ENTITY_TYPE_ID_DEAL = 2;
-    const BACKEND_URL = 'https://0b284418eb2b.ngrok-free.app/bitrix-download';
-    const LIST_ID = 55;
+    <div id="proposal-pagamento-wrap"></div>
+    <div id="proposal-prazo-entrega-wrap"></div>
+    <div id="proposal-cnpj-faturamento-wrap"></div>
+    <div id="proposal-cnpj-entrega-wrap"></div>
 
-    const PRODUCT_CUSTOM_FIELDS = {
-      PARTNUMBER: 'UF_CRM_PARTNUMBER',
-      NCM:        'UF_CRM_NCM',
-      COST:       'UF_CRM_COST',
-      SALE:       'UF_CRM_SALE',
-      MARGIN:     'UF_CRM_MARGIN',
-      IS_SERVICE: 'UF_CRM_IS_SERVICE' // opcional
-    };
+    <div class="wizard-nav">
+      <button class="btn btn-ghost btn-prev" data-prev="3">◀ Voltar</button>
+      <button class="btn btn-next" data-next="6">Próximo ▶</button>
+    </div>
+  </div>
 
-    // LISTA: campos opcionais
-    let LIST_FIELD_CODES = {};
-    // EMPRESA: possíveis campos de isenção
-    const COMPANY_ISENTO_FIELDS = ['UF_CRM_ISENTO_ICMS','UF_CRM_IE_ISENTA','UF_CRM_ISENCAO_ICMS'];
 
-    let CURRENT_USER = null;
-    let SELECTED_DEAL = null;
-    let COMPANY_DATA = null;
+  <!-- ===================== -->
+  <!-- STEP 6 - REVISÃO -->
+  <!-- ===================== -->
+  <div class="section" id="step-6" style="display:none;">
+    <div class="section-title">Revisão</div>
+    <div class="section-subtitle">
+      Revisão final da proposta. Confira todos os dados abaixo. Para ajustes, volte aos passos anteriores.
+    </div>
 
-    let ALL_PRODUCTS = [];
-    let SELECTED_PRODUCTS = {}; // { [id]: {...} }
+    <div class="section-subtitle" style="margin-top:16px;font-weight:600;">
+      Negócio
+    </div>
+    <div class="grid2">
+      <div class="field">
+        <div class="label">Negócio</div>
+        <div class="value" id="rev-deal">—</div>
+      </div>
+      <div class="field">
+        <div class="label">Valor estimado</div>
+        <div class="value" id="rev-deal-value">—</div>
+      </div>
+    </div>
 
-    // Serviços
-    let ALL_SERVICES = [];
-    let SELECTED_SERVICES_CATALOG = {};
-    let MANUAL_SERVICES = []; // {NAME, QUANTITY, SALE/PRICE, CURRENCY_ID, GROUP}
+    <div class="section-subtitle" style="margin-top:16px;font-weight:600;">
+      Cliente / Fiscal
+    </div>
+    <div class="grid2">
+      <div class="field">
+        <div class="label">Empresa</div>
+        <div class="value" id="rev-cliente">—</div>
+      </div>
+      <div class="field">
+        <div class="label">Cidade / UF</div>
+        <div class="value" id="rev-cidadeuf">—</div>
+      </div>
+    </div>
 
-    // Wizard
-    let CURRENT_STEP = 1;
-    const TOTAL_STEPS = 5;
+    <div class="grid2" style="margin-top:8px;">
+      <div class="field">
+        <div class="label">Isenção de ICMS</div>
+        <div class="value" id="rev-isencao">—</div>
+      </div>
+      <div class="field">
+        <div class="label">Escopo</div>
+        <div class="value">Produtos + Serviços</div>
+      </div>
+    </div>
 
-    // Cliente
-    let CLIENT_OPTIONS = { faturamentoUF: 'SP', isentoICMS: false, hasProducts: true, hasServices: true };
+    <div class="section-subtitle" style="margin-top:18px;font-weight:600;">
+      Fornecedor
+    </div>
+    <div class="grid2">
+      <div class="field">
+        <div class="label">Razão Social</div>
+        <div class="value" id="rev-fornecedor-razao">—</div>
+      </div>
+      <div class="field">
+        <div class="label">CNPJ</div>
+        <div class="value" id="rev-fornecedor-cnpj">—</div>
+      </div>
+    </div>
+    <div class="grid2" style="margin-top:8px;">
+      <div class="field">
+        <div class="label">Cidade / UF</div>
+        <div class="value" id="rev-fornecedor-cidadeuf">—</div>
+      </div>
+      <div class="field">
+        <div class="label">Inscrição Estadual</div>
+        <div class="value" id="rev-fornecedor-ie">—</div>
+      </div>
+    </div>
 
-    // paginação
-    let PRODUCT_SEARCH_TEXT = '';
-    let SERVICE_SEARCH_TEXT = '';
-    let PRODUCT_NEXT_START = 0;
-    let SERVICE_NEXT_START = 0;
+    <div class="section-subtitle" style="margin-top:18px;font-weight:600;">
+      Itens da proposta (produtos e serviços)
+    </div>
+    <p style="font-size:11px;color:#666;margin-top:4px;">
+      Tipos e locais de faturamento foram definidos automaticamente nas etapas anteriores.
+    </p>
 
-    // ===== helpers =====
-    function normalizeNumber(val){
-      if(typeof val==='number') return val;
-      if(!val) return 0;
-      val = (''+val).replace(',', '.');
-      const n = parseFloat(val);
-      return isNaN(n) ? 0 : n;
+    <div id="final-specs-review" style="margin-top:10px;"></div>
+
+    <div class="section-subtitle" style="margin-top:18px;font-weight:600;">
+      Totais
+    </div>
+    <div class="grid2">
+      <div class="field">
+        <div class="label">Total BRL</div>
+        <div class="value" id="rev-total-brl">—</div>
+      </div>
+      <div class="field">
+        <div class="label">Total USD</div>
+        <div class="value" id="rev-total-usd">—</div>
+      </div>
+    </div>
+
+    <div class="section-subtitle" style="margin-top:18px;font-weight:600;">
+      Prazos
+    </div>
+    <div class="grid2">
+      <div class="field">
+        <div class="label">Forma de Pagamento</div>
+        <div class="value" id="rev-pagamento">—</div>
+      </div>
+      <div class="field">
+        <div class="label">Prazo de Entrega</div>
+        <div class="value" id="rev-prazo-entrega">—</div>
+      </div>
+    </div>
+    <div class="grid2" style="margin-top:8px;">
+      <div class="field">
+        <div class="label">CNPJ de Faturamento</div>
+        <div class="value" id="rev-cnpj-faturamento">—</div>
+      </div>
+      <div class="field">
+        <div class="label">CNPJ de Entrega</div>
+        <div class="value" id="rev-cnpj-entrega">—</div>
+      </div>
+    </div>
+
+    <button class="btn" id="btn-generate" style="margin-top:20px;">
+      🚀 Gerar proposta
+    </button>
+
+    <div id="quote-result" style="margin-top:15px;padding:12px;border-radius:8px;display:none;"></div>
+
+    <div class="wizard-nav">
+      <button class="btn btn-ghost btn-prev" data-prev="4">◀ Voltar</button>
+    </div>
+  </div>
+
+</div><!-- /content -->
+
+<div id="review-modal" class="modal-overlay" style="display:none;">
+  <div class="modal-card">
+    <div class="modal-header">
+      <strong>Revisão dos itens</strong>
+      <button onclick="closeReviewModal()">✕</button>
+    </div>
+    <div id="review-modal-body" class="modal-body"></div>
+  </div>
+</div>
+
+<script src="./js/config.js"></script>
+<script src="./js/helpers.js"></script>
+<script src="./js/state.js"></script>
+<script src="./js/revisaoFin.js"></script>
+<script src="./js/revisaoProd.js"></script>
+<script src="./js/lists.js"></script>
+<script src="./js/deals.js"></script>
+<script src="./js/products.js"></script>
+<script src="./js/services.js"></script>
+<script src="./js/docs.js"></script>
+<script src="./js/userPhones.js"></script>
+<script src="./js/wizard.js"></script>
+<script src="./js/oc-automation.js"></script>
+<script src="./js/main.js"></script>
+<script src="./js/cliente.js"></script>
+<script src="./js/fornecedor.js"></script>
+
+<script>
+document.addEventListener('DOMContentLoaded', function(){
+
+  function renderByStep(step){
+    if(step === '3' && typeof renderFinalSpecsTab === 'function'){
+      renderFinalSpecsTab();
     }
-
-    function postJSON(url, data, cb){
-      const xhr=new XMLHttpRequest();
-      xhr.open('POST', url, true);
-      xhr.setRequestHeader('Content-Type','application/json;charset=UTF-8');
-      xhr.onreadystatechange=function(){
-        if(xhr.readyState===4){
-          if(xhr.status>=200 && xhr.status<300){
-            try{ cb(null, JSON.parse(xhr.responseText)); }
-            catch(e){ cb('Erro ao parsear JSON do backend: '+e.message); }
-          } else cb('HTTP '+xhr.status+' ao chamar backend');
-        }
-      };
-      xhr.onerror=function(){ cb('Erro de rede ao chamar backend') };
-      xhr.send(JSON.stringify(data));
+    if(step === '4' && typeof window.renderStep4Prazos === 'function'){
+      window.renderStep4Prazos();
     }
-
-    function buildGroupOptions(selectedGroup){
-      return PRODUCT_GROUPS.map(function(g){
-        return '<option value="'+g+'" '+(selectedGroup===g?'selected':'')+'>'+g+'</option>';
-      }).join('');
+    if(step === '5' && typeof window.renderStep5Versao === 'function'){
+      window.renderStep5Versao();
     }
-
-    // ===== LISTA =====
-    function loadListFields(cb){
-      BX24.callMethod('lists.field.get',{ IBLOCK_TYPE_ID:'lists', IBLOCK_ID: LIST_ID }, function(res){
-        if(res.error()){ console.warn('Erro ao ler campos da lista:', res.error()); if(cb) cb(); return; }
-        const fieldsObj=res.data(); const map={};
-        for(const key in fieldsObj){ const f=fieldsObj[key]; map[f.NAME]=f.FIELD_ID; map[f.FIELD_ID]=f.FIELD_ID; }
-        LIST_FIELD_CODES=map; if(cb) cb();
-      });
-    }
-
-    function listarTemplates(){
-      BX24.callMethod('crm.documentgenerator.template.list', {}, function(res){
-        if(res.error()){ alert(res.error()); return; }
-        const templates=res.data().templates||[];
-        var msg = "Templates:\n\n";
-        templates.forEach(function(t){ msg += t.id+" - "+t.name+"\n"; });
-        alert(msg);
-      });
-    }
-
-    // ===== DEALS =====
-    function loadDeals(filterText){
-      const dealListEl=document.getElementById('deal-list');
-      dealListEl.innerHTML='Carregando negócios...';
-      const filter={};
-      if(CURRENT_USER && CURRENT_USER.ID) filter.ASSIGNED_BY_ID=CURRENT_USER.ID;
-      if(filterText && filterText.trim()!=='') filter['%TITLE']=filterText.trim();
-
-      BX24.callMethod('crm.deal.list',{
-        filter, order:{'DATE_CREATE':'DESC'},
-        select:['ID','TITLE','OPPORTUNITY','CURRENCY_ID','CONTACT_ID','COMPANY_ID']
-      }, function(res){
-        if(res.error()){ dealListEl.innerHTML='Erro ao carregar negócios: '+res.error(); return; }
-        const deals=res.data()||[];
-        if(!deals.length){ dealListEl.innerHTML='Nenhum negócio encontrado.'; return; }
-
-        var html='';
-        deals.forEach(function(d){
-          html += ''
-          + '<div class="deal-item" data-id="'+d.ID+'">'
-          +   '<div class="deal-title">#'+d.ID+' - '+(d.TITLE || '(sem título)')+'</div>'
-          +   '<div class="deal-meta">Valor: '+(d.OPPORTUNITY || 0)+' '+(d.CURRENCY_ID || '')+'</div>'
-          + '</div>';
-        });
-        dealListEl.innerHTML=html;
-
-        dealListEl.querySelectorAll('.deal-item').forEach(function(el){
-          el.addEventListener('click', function(){
-            const id=this.getAttribute('data-id');
-            selectDeal(id);
-            dealListEl.querySelectorAll('.deal-item').forEach(function(e){ e.classList.remove('active'); });
-            this.classList.add('active');
-          });
-        });
-      });
-    }
-
-    function selectDeal(dealId){
-      document.getElementById('status-bar').innerText='Carregando negócio #'+dealId+'...';
-      BX24.callMethod('crm.deal.get', { id: dealId }, function(res){
-        if(res.error()){
-          document.getElementById('status-bar').innerText='Erro ao carregar negócio: '+res.error();
-          return;
-        }
-        SELECTED_DEAL = res.data();
-        document.getElementById('deal-title').innerText = SELECTED_DEAL.TITLE || '-';
-        document.getElementById('deal-id').innerText = SELECTED_DEAL.ID;
-        document.getElementById('deal-opportunity').innerText =
-          (SELECTED_DEAL.OPPORTUNITY || 0) + ' ' + (SELECTED_DEAL.CURRENCY_ID || '');
-        document.getElementById('status-bar').innerText='Negócio carregado.';
-
-        COMPANY_DATA = null;
-        CLIENT_OPTIONS = { faturamentoUF:'SP', isentoICMS:false, hasProducts:true, hasServices:true };
-
-        if(SELECTED_DEAL.COMPANY_ID){
-          BX24.callMethod('crm.company.get', { id: SELECTED_DEAL.COMPANY_ID }, function(cRes){
-            if(!cRes.error()){
-              COMPANY_DATA = cRes.data();
-              prefillClientOptionsFromCompany(COMPANY_DATA);
-              updateClienteResumo();
-              updateReview();
-            }
-          });
-          document.getElementById('deal-company').innerText = 'ID '+SELECTED_DEAL.COMPANY_ID;
-        } else {
-          document.getElementById('deal-company').innerText = '—';
-        }
-
-        showStep(1);
-      });
-    }
-
-    function prefillClientOptionsFromCompany(company){
-      const ufGuess = (company.ADDRESS_REGION||'').toUpperCase().trim();
-      if(ufGuess){
-        if(ufGuess==='SP' || ufGuess.indexOf('SÃO PAULO')>-1 || ufGuess.indexOf('SAO PAULO')>-1){
-          CLIENT_OPTIONS.faturamentoUF='SP';
-          document.getElementById('opt-sp').checked=true;
-        } else {
-          CLIENT_OPTIONS.faturamentoUF = ufGuess.slice(0,2);
-          document.getElementById('opt-outro').checked=true;
-          document.getElementById('fat-uf').value = CLIENT_OPTIONS.faturamentoUF;
-        }
-      } else {
-        document.getElementById('opt-sp').checked=true;
+    if(step === '6'){
+      // Garante que os dados do cliente estejam atualizados
+      if (window.COMPANY_DATA && typeof window.prefillClientOptionsFromCompany === 'function') {
+        window.prefillClientOptionsFromCompany(window.COMPANY_DATA);
       }
-
-      var isento=false;
-      COMPANY_ISENTO_FIELDS.forEach(function(f){
-        if(company[f]==='Y' || company[f]===true || company[f]==='1'){ isento=true; }
-      });
-      CLIENT_OPTIONS.isentoICMS = isento;
-      document.getElementById('isento-icms').checked = isento;
-    }
-
-    // ===== PRODUTOS =====
-    function loadProducts(reset=true){
-      const start = reset ? 0 : PRODUCT_NEXT_START;
-      if(reset) document.getElementById('product-container').innerHTML='Carregando produtos...';
-
-      const filter = { 'ACTIVE':'Y' };
-      if(PRODUCT_SEARCH_TEXT && PRODUCT_SEARCH_TEXT.trim()!==''){
-        filter['%NAME']=PRODUCT_SEARCH_TEXT.trim();
+      // Chama a função de renderização
+      if(typeof window.renderStep6Proposta === 'function'){
+        window.renderStep6Proposta();
+      } else if(typeof window.renderStep5FinalReview === 'function'){
+        window.renderStep5FinalReview();
+      } else if(typeof window.renderFinalSpecsReview === 'function'){
+        window.renderFinalSpecsReview();
       }
-      filter[PRODUCT_CUSTOM_FIELDS.IS_SERVICE] = 'N'; // se o campo não existir, será ignorado
-
-      BX24.callMethod('crm.product.list',{
-        filter, order:{'NAME':'ASC'},
-        select:['ID','NAME','PRICE','CURRENCY_ID',
-          PRODUCT_CUSTOM_FIELDS.PARTNUMBER, PRODUCT_CUSTOM_FIELDS.COST,
-          PRODUCT_CUSTOM_FIELDS.SALE, PRODUCT_CUSTOM_FIELDS.MARGIN,
-          PRODUCT_CUSTOM_FIELDS.IS_SERVICE],
-        start
-      }, function(res){
-        if(res.error()){
-          document.getElementById('product-container').innerHTML='<div class="alert">Erro ao carregar produtos: '+res.error()+'</div>';
-          return;
-        }
-        const batch = res.data() || [];
-        if(reset){ ALL_PRODUCTS = batch; renderProductList(ALL_PRODUCTS); }
-        else { ALL_PRODUCTS = ALL_PRODUCTS.concat(batch); renderProductList(ALL_PRODUCTS); }
-
-        if(res.more()){
-          PRODUCT_NEXT_START = res.next();
-          document.getElementById('btn-load-more-products').style.display='inline-flex';
-        } else {
-          PRODUCT_NEXT_START = 0;
-          document.getElementById('btn-load-more-products').style.display='none';
-        }
-      });
     }
+  }
 
-    function renderProductList(products){
-      var html = ''
-      + '<div class="product-list">'
-      +   '<div class="product-row header">'
-      +     '<div></div><div>Produto</div><div>Custo</div><div>Venda</div><div>Fator</div><div>Margem</div><div>Moeda</div><div>Qtd</div><div>Grupo</div>'
-      +   '</div>';
+  document.querySelectorAll('.btn-next').forEach(btn=>{
+    btn.addEventListener('click',()=>renderByStep(btn.dataset.next));
+  });
 
-      products.forEach(function(p){
-        const custo  = normalizeNumber(p[PRODUCT_CUSTOM_FIELDS.COST] || 0);
-        const venda  = normalizeNumber(p[PRODUCT_CUSTOM_FIELDS.SALE] || p.PRICE || 0);
-        const margem = custo>0 ? (venda/custo) : 0;
-        const curr   = p.CURRENCY_ID || 'BRL';
-        const selected = SELECTED_PRODUCTS[p.ID];
+  document.querySelectorAll('.btn-prev').forEach(btn=>{
+    btn.addEventListener('click',()=>renderByStep(btn.dataset.prev));
+  });
 
-        html += ''
-        + '<div class="product-row">'
-        +   '<input type="checkbox" data-product-id="'+p.ID+'" '+(selected?'checked':'')+'/>'
-        +   '<div><strong>'+p.NAME+'</strong></div>'
-        +   '<div><input type="text" value="'+custo.toFixed(2)+'" data-cost-for="'+p.ID+'" /></div>'
-        +   '<div><input type="text" value="'+venda.toFixed(2)+'" data-sale-for="'+p.ID+'" /></div>'
-        +   '<div><input type="text" value="'+(margem?margem.toFixed(2):'')+'" data-margin-for="'+p.ID+'" readonly style="background:#f0f2f7;cursor:not-allowed;"></div>'
-        +   '<div><select data-currency-for="'+p.ID+'"><option value="BRL" '+(curr==='BRL'?'selected':'')+'>BRL</option><option value="USD" '+(curr==='USD'?'selected':'')+'>USD</option></select></div>'
-        +   '<div><input type="number" min="1" value="'+(selected?selected.QUANTITY:1)+'" data-qty-for="'+p.ID+'" /></div>'
-        +   '<div><select data-group-for="'+p.ID+'">'+buildGroupOptions(selected?selected.GROUP:undefined)+'</select></div>'
-        + '</div>';
-      });
+});
+</script>
 
-      html += '</div>';
-      document.getElementById('product-container').innerHTML = html;
-
-      document.querySelectorAll('[data-product-id]').forEach(function(chk){
-        chk.addEventListener('change', function(){
-          const id = this.getAttribute('data-product-id');
-          syncProductRowFromInputs(id, this.checked);
-          renderGroupSummary();
-        });
-      });
-      document.querySelectorAll('[data-cost-for]').forEach(function(inp){
-        inp.addEventListener('input', function(){
-          const id=this.getAttribute('data-cost-for');
-          recalcFromCostOrSale(id);
-          const c=document.querySelector('[data-product-id="'+id+'"]');
-          syncProductRowFromInputs(id, c && c.checked);
-          renderGroupSummary();
-        });
-      });
-      document.querySelectorAll('[data-sale-for]').forEach(function(inp){
-        inp.addEventListener('input', function(){
-          const id=this.getAttribute('data-sale-for');
-          recalcFromCostOrSale(id);
-          const c=document.querySelector('[data-product-id="'+id+'"]');
-          syncProductRowFromInputs(id, c && c.checked);
-          renderGroupSummary();
-        });
-      });
-      document.querySelectorAll('[data-qty-for],[data-currency-for],[data-group-for]').forEach(function(inp){
-        const handler=function(){
-          const id = this.getAttribute('data-qty-for') || this.getAttribute('data-currency-for') || this.getAttribute('data-group-for');
-          const c=document.querySelector('[data-product-id="'+id+'"]');
-          syncProductRowFromInputs(id, c && c.checked);
-          renderGroupSummary();
-        };
-        inp.addEventListener('input', handler);
-        inp.addEventListener('change', handler);
-      });
-    }
-
-    function recalcFromCostOrSale(id){
-      const costVal = normalizeNumber(document.querySelector('[data-cost-for="'+id+'"]').value);
-      const saleVal = normalizeNumber(document.querySelector('[data-sale-for="'+id+'"]').value);
-      const marginInput = document.querySelector('[data-margin-for="'+id+'"]');
-      marginInput.value = (costVal>0) ? (saleVal/costVal).toFixed(2) : '';
-    }
-
-    function syncProductRowFromInputs(id, checked){
-      const product = ALL_PRODUCTS.find(function(x){ return x.ID==id; });
-      const costVal = normalizeNumber(document.querySelector('[data-cost-for="'+id+'"]').value);
-      const saleVal = normalizeNumber(document.querySelector('[data-sale-for="'+id+'"]').value);
-      const marginVal = (document.querySelector('[data-margin-for="'+id+'"]')||{}).value || '';
-      const qtyVal = normalizeNumber(document.querySelector('[data-qty-for="'+id+'"]').value || '1');
-      const currVal = (document.querySelector('[data-currency-for="'+id+'"]').value) || (product && product.CURRENCY_ID) || 'BRL';
-      const groupSel = document.querySelector('[data-group-for="'+id+'"]');
-      const groupVal = groupSel ? groupSel.value : 'Sem grupo';
-
-      if(checked){
-        SELECTED_PRODUCTS[id] = {
-          ID:id, NAME:product.NAME, PRICE:saleVal, CURRENCY_ID:currVal, QUANTITY:qtyVal,
-          PARTNUMBER:product[PRODUCT_CUSTOM_FIELDS.PARTNUMBER]||'',
-          COST:costVal, SALE:saleVal, MARGEM:marginVal, MARGIN:marginVal, GROUP:groupVal
-        };
-      } else delete SELECTED_PRODUCTS[id];
-    }
-
-    function renderGroupChips(){
-      const container=document.getElementById('group-chips'); if(!container) return;
-      container.innerHTML = PRODUCT_GROUPS.map(function(g){
-        return '<div data-group-chip="'+g+'" style="background:#eef3ff;border:1px solid #d8e2ff;border-radius:999px;padding:3px 10px;font-size:11.5px;display:flex;gap:6px;align-items:center;cursor:pointer;">'+g+'</div>';
-      }).join('');
-      container.querySelectorAll('[data-group-chip]').forEach(function(chip){
-        chip.addEventListener('click', function(){
-          ACTIVE_GROUP_FILTER = chip.getAttribute('data-group-chip');
-          renderGroupSummary();
-        });
-      });
-      const sel=document.getElementById('new-svc-group'); if(sel){ sel.innerHTML=buildGroupOptions(); }
-    }
-
-    function addNewGroupFromInput(){
-      const inp=document.getElementById('new-group-name'); if(!inp) return;
-      const name=(inp.value||'').trim(); if(!name) return;
-      if(PRODUCT_GROUPS.indexOf(name)===-1){ PRODUCT_GROUPS.push(name); renderGroupChips(); renderProductList(ALL_PRODUCTS); }
-      inp.value='';
-    }
-
-    // ====== RESUMO POR GRUPO (sem template aninhada) ======
-    function renderGroupSummary(){
-      const el=document.getElementById('group-summary'); if(!el) return;
-
-      const prodIds = Object.keys(SELECTED_PRODUCTS);
-      const svcCatIds = Object.keys(SELECTED_SERVICES_CATALOG);
-      const hasManual = MANUAL_SERVICES.length>0;
-
-      if(!prodIds.length && !svcCatIds.length && !hasManual){
-        el.innerHTML = '<p style="font-size:11.5px;color:#777;">Nenhum item selecionado.</p>';
-        return;
-      }
-
-      const grouped={};
-      function pushToGroup(p){
-        const g = p.GROUP || 'Sem grupo';
-        if(!grouped[g]) grouped[g]=[];
-        grouped[g].push(p);
-      }
-      prodIds.forEach(function(id){ pushToGroup(SELECTED_PRODUCTS[id]); });
-      svcCatIds.forEach(function(id){ pushToGroup(SELECTED_SERVICES_CATALOG[id]); });
-      MANUAL_SERVICES.forEach(function(s){ pushToGroup(s); });
-
-      var html = '<div style="display:flex;gap:10px;flex-wrap:wrap;">';
-      Object.keys(grouped).forEach(function(g){
-        const arr = grouped[g];
-        var totalBRL=0, totalUSD=0;
-        arr.forEach(function(p){
-          const price = Number(p.SALE||p.PRICE||0);
-          const qty = Number(p.QUANTITY||1);
-          const totalItem = price*qty;
-          if( (p.CURRENCY_ID||'BRL')==='USD') totalUSD += totalItem;
-          else totalBRL += totalItem;
-        });
-
-        html += ''
-          + '<div style="background:#f7f8fc;border:1px solid #e2e6f3;border-radius:10px;padding:8px 10px;min-width:160px;">'
-          +   '<div style="font-size:11px;color:#555;margin-bottom:3px;">'+g+'</div>'
-          +   '<div style="font-weight:600;font-size:13px;">BRL '+totalBRL.toFixed(2)+'</div>';
-
-        if(totalUSD>0){
-          html += '<div style="font-weight:500;font-size:12px;margin-top:2px;">USD '+totalUSD.toFixed(2)+'</div>';
-        }
-        html +=   '<div style="font-size:10.5px;color:#888;margin-top:3px;">'+arr.length+' item(ns)</div>'
-          + '</div>';
-      });
-      html += '</div>';
-      el.innerHTML = html;
-    }
-
-    // ===== SERVIÇOS =====
-    function loadServices(reset=true){
-      const container=document.getElementById('service-catalog-container');
-      if(reset) container.innerHTML='Carregando serviços do catálogo...';
-      const start = reset ? 0 : SERVICE_NEXT_START;
-
-      const filter = { 'ACTIVE':'Y' };
-      if(SERVICE_SEARCH_TEXT && SERVICE_SEARCH_TEXT.trim()!==''){ filter['%NAME']=SERVICE_SEARCH_TEXT.trim(); }
-      filter[PRODUCT_CUSTOM_FIELDS.IS_SERVICE] = 'Y';
-
-      BX24.callMethod('crm.product.list',{
-        filter, order:{'NAME':'ASC'},
-        select:['ID','NAME','PRICE','CURRENCY_ID', PRODUCT_CUSTOM_FIELDS.SALE, PRODUCT_CUSTOM_FIELDS.COST, PRODUCT_CUSTOM_FIELDS.IS_SERVICE],
-        start
-      }, function(res){
-        if(res.error()){ container.innerHTML='<div class="alert">Erro ao carregar serviços: '+res.error()+'</div>'; return; }
-        const batch=res.data()||[];
-        if(reset){ ALL_SERVICES=batch; } else { ALL_SERVICES=ALL_SERVICES.concat(batch); }
-        renderServiceCatalog(ALL_SERVICES);
-        if(res.more()){ SERVICE_NEXT_START=res.next(); } else { SERVICE_NEXT_START=0; }
-      });
-    }
-
-    function renderServiceCatalog(items){
-      const container=document.getElementById('service-catalog-container');
-      const onlyServices = items.filter(function(s){ return s[PRODUCT_CUSTOM_FIELDS.IS_SERVICE]==='Y' || s[PRODUCT_CUSTOM_FIELDS.IS_SERVICE]===true; });
-      const list = onlyServices.length ? onlyServices : [];
-      if(!list.length){
-        container.innerHTML = '<div class="hint">Nenhum serviço encontrado no catálogo (use as linhas manuais abaixo).</div>';
-        return;
-      }
-
-      var html = ''
-      + '<div class="product-list">'
-      +   '<div class="product-row header"><div></div><div>Serviço do catálogo</div><div>Preço</div><div>Moeda</div><div>Qtd</div><div>Grupo</div></div>';
-
-      list.forEach(function(s){
-        const id = s.ID;
-        const selected = SELECTED_SERVICES_CATALOG[id];
-        const price = normalizeNumber(s[PRODUCT_CUSTOM_FIELDS.SALE] || s.PRICE || 0);
-        const curr  = s.CURRENCY_ID || 'BRL';
-
-        html += ''
-        + '<div class="product-row">'
-        +   '<input type="checkbox" data-svc-id="'+id+'" '+(selected?'checked':'')+'/>'
-        +   '<div><strong>'+s.NAME+'</strong></div>'
-        +   '<div><input type="text" value="'+price.toFixed(2)+'" data-svc-price-for="'+id+'" /></div>'
-        +   '<div><select data-svc-currency-for="'+id+'"><option value="BRL" '+(curr==='BRL'?'selected':'')+'>BRL</option><option value="USD" '+(curr==='USD'?'selected':'')+'>USD</option></select></div>'
-        +   '<div><input type="number" min="1" value="'+(selected?selected.QUANTITY:1)+'" data-svc-qty-for="'+id+'" /></div>'
-        +   '<div><select data-svc-group-for="'+id+'">'+buildGroupOptions(selected?selected.GROUP:undefined)+'</select></div>'
-        + '</div>';
-      });
-
-      html += '</div>';
-      container.innerHTML = html;
-
-      container.querySelectorAll('[data-svc-id]').forEach(function(chk){
-        chk.addEventListener('change', function(){
-          const id=this.getAttribute('data-svc-id');
-          syncServiceCatalogRow(id, this.checked);
-          renderGroupSummary();
-        });
-      });
-      container.querySelectorAll('[data-svc-price-for],[data-svc-currency-for],[data-svc-qty-for],[data-svc-group-for]').forEach(function(inp){
-        const handler=function(){
-          const id = this.getAttribute('data-svc-price-for') || this.getAttribute('data-svc-currency-for') || this.getAttribute('data-svc-qty-for') || this.getAttribute('data-svc-group-for');
-          const chk = container.querySelector('[data-svc-id="'+id+'"]');
-          if(chk) syncServiceCatalogRow(id, chk.checked);
-          renderGroupSummary();
-        };
-        inp.addEventListener('input', handler);
-        inp.addEventListener('change', handler);
-      });
-    }
-
-    function syncServiceCatalogRow(id, checked){
-      const svc=ALL_SERVICES.find(function(s){ return s.ID==id; });
-      const priceVal=normalizeNumber(document.querySelector('[data-svc-price-for="'+id+'"]').value);
-      const qtyVal=normalizeNumber(document.querySelector('[data-svc-qty-for="'+id+'"]').value || '1');
-      const currVal=(document.querySelector('[data-svc-currency-for="'+id+'"]').value) || (svc && svc.CURRENCY_ID) || 'BRL';
-      const groupSel=document.querySelector('[data-svc-group-for="'+id+'"]');
-      const groupVal=groupSel ? groupSel.value : 'Sem grupo';
-      if(checked){
-        SELECTED_SERVICES_CATALOG[id] = { ID:id, NAME:svc.NAME, PRICE:priceVal, SALE:priceVal, CURRENCY_ID:currVal, QUANTITY:qtyVal, GROUP:groupVal, IS_SERVICE:true };
-      } else delete SELECTED_SERVICES_CATALOG[id];
-    }
-
-    function addManualService(){
-      const desc=(document.getElementById('new-svc-desc').value||'').trim();
-      const group=document.getElementById('new-svc-group').value||'Sem grupo';
-      const qty=normalizeNumber(document.getElementById('new-svc-qtd').value||'1');
-      const price=normalizeNumber(document.getElementById('new-svc-price').value||'0');
-      const currency=document.getElementById('new-svc-currency').value||'BRL';
-      if(!desc){ alert('Informe a descrição do serviço.'); return; }
-      MANUAL_SERVICES.push({ ID:null, NAME:desc, SALE:price, PRICE:price, QUANTITY:qty, CURRENCY_ID:currency, GROUP:group, IS_SERVICE:true });
-      document.getElementById('new-svc-desc').value='';
-      document.getElementById('new-svc-price').value='';
-      document.getElementById('new-svc-qtd').value='1';
-      renderManualServiceRows();
-      renderGroupSummary();
-    }
-
-    function renderManualServiceRows(){
-      const wrap=document.getElementById('service-rows');
-      if(!MANUAL_SERVICES.length){
-        wrap.innerHTML='<div style="padding:8px;color:#777;">Nenhum serviço manual adicionado.</div>';
-        document.getElementById('service-summary').innerText='';
-        return;
-      }
-      var totalBRL=0,totalUSD=0, html='';
-      MANUAL_SERVICES.forEach(function(s, idx){
-        const total=(Number(s.SALE||0)*Number(s.QUANTITY||1));
-        if(s.CURRENCY_ID==='USD') totalUSD+=total; else totalBRL+=total;
-        html += ''
-        + '<div class="service-row">'
-        +   '<div>'+s.NAME+'</div>'
-        +   '<div>'+(s.GROUP||'Sem grupo')+'</div>'
-        +   '<div>'+s.QUANTITY+'</div>'
-        +   '<div>'+((s.SALE||0).toFixed ? (s.SALE).toFixed(2) : s.SALE)+'</div>'
-        +   '<div>'+s.CURRENCY_ID+'</div>'
-        +   '<button class="btn-ghost btn" data-remove-svc="'+idx+'" style="grid-column:1/-1;justify-self:end;margin-top:4px;">Remover</button>'
-        + '</div>';
-      });
-      wrap.innerHTML = html;
-      wrap.querySelectorAll('[data-remove-svc]').forEach(function(btn){
-        btn.addEventListener('click', function(){
-          const i=Number(this.getAttribute('data-remove-svc'));
-          MANUAL_SERVICES.splice(i,1);
-          renderManualServiceRows();
-          renderGroupSummary();
-        });
-      });
-      document.getElementById('service-summary').innerText = 'Total BRL '+totalBRL.toFixed(2) + (totalUSD>0 ? (' • USD '+totalUSD.toFixed(2)) : '');
-    }
-
-    // ===== LISTA =====
-    function salvarItensNaLista(dealId, quoteId){
-      const NEGOCIO=LIST_FIELD_CODES['NEGOCIO'];
-      const PRODUTO=LIST_FIELD_CODES['PRODUTO'];
-      const VALOR_CUSTO=LIST_FIELD_CODES['VALOR_CUSTO'];
-      const VALOR_VENDA=LIST_FIELD_CODES['VALOR_VENDA'];
-      const QTD=LIST_FIELD_CODES['QTD'];
-      const MARGEM=LIST_FIELD_CODES['MARGEM'];
-      const QUOTE_FIELD=LIST_FIELD_CODES['QUOTE'];
-      const NEGOCIO_ID=LIST_FIELD_CODES['NEGOCIO_ID'];
-      const NOME_PRODUTO=LIST_FIELD_CODES['NOME_PRODUTO'];
-      const MOEDA=LIST_FIELD_CODES['MOEDA'];
-      const GRUPO=LIST_FIELD_CODES['GRUPO'];
-      const UF_FAT=LIST_FIELD_CODES['UF_FATURAMENTO'];
-      const ISENTO=LIST_FIELD_CODES['ISENTO_ICMS'];
-      const TIPO=LIST_FIELD_CODES['TIPO_ITEM']; // 'PRODUTO' ou 'SERVICO'
-
-      function addLine(p, tipo){
-        const custo=Number(p.COST)||0;
-        const venda=Number(p.SALE||p.PRICE)||0;
-        const qtd=Number(p.QUANTITY)||1;
-        const margem=Number(p.MARGEM||p.MARGIN)||0;
-        const moeda=p.CURRENCY_ID||'BRL';
-        const grupo=p.GROUP||'';
-
-        const fields={ NAME:'Negócio #'+dealId+' - '+(p.NAME||'') };
-        if(NEGOCIO) fields[NEGOCIO]=Number(dealId);
-        if(NEGOCIO_ID) fields[NEGOCIO_ID]=String(dealId);
-        if(QUOTE_FIELD) fields[QUOTE_FIELD]=Number(quoteId)||0;
-        if(PRODUTO && p.ID) fields[PRODUTO]=Number(p.ID)||0;
-        if(VALOR_CUSTO && tipo==='PRODUTO') fields[VALOR_CUSTO]=custo;
-        if(VALOR_VENDA) fields[VALOR_VENDA]=venda;
-        if(QTD) fields[QTD]=qtd;
-        if(MARGEM && tipo==='PRODUTO') fields[MARGEM]=margem;
-        if(NOME_PRODUTO) fields[NOME_PRODUTO]=p.NAME||'';
-        if(MOEDA) fields[MOEDA]=moeda;
-        if(GRUPO) fields[GRUPO]=grupo;
-        if(UF_FAT) fields[UF_FAT]=CLIENT_OPTIONS.faturamentoUF;
-        if(ISENTO) fields[ISENTO]= CLIENT_OPTIONS.isentoICMS ? 'Y' : 'N';
-        if(TIPO) fields[TIPO]=tipo;
-
-        const uniqueCode='deal_'+dealId+'_'+tipo.toLowerCase()+'_'+(p.ID||'manual')+'_'+Date.now()+'_'+Math.floor(Math.random()*9999);
-        BX24.callMethod('lists.element.add',{
-          IBLOCK_TYPE_ID:'lists', IBLOCK_ID: LIST_ID, ELEMENT_CODE: uniqueCode, FIELDS: fields
-        }, function(res){ if(res.error()){ console.warn('Erro ao salvar na lista:', p.NAME, res.error()); } });
-      }
-
-      Object.keys(SELECTED_PRODUCTS).forEach(function(id){ addLine(SELECTED_PRODUCTS[id],'PRODUTO'); });
-      Object.keys(SELECTED_SERVICES_CATALOG).forEach(function(id){ addLine(SELECTED_SERVICES_CATALOG[id],'SERVICO'); });
-      MANUAL_SERVICES.forEach(function(s){ addLine(s,'SERVICO'); });
-    }
-
-    // ===== QUOTE / DOCS =====
-    function generateQuote(){
-      if(!SELECTED_DEAL){ alert('Selecione um negócio primeiro.'); return; }
-
-      const rows=[];
-      if(CLIENT_OPTIONS.hasProducts){
-        Object.keys(SELECTED_PRODUCTS).forEach(function(id){
-          const p=SELECTED_PRODUCTS[id];
-          rows.push({ PRODUCT_ID:p.ID, PRICE:p.SALE||p.PRICE, QUANTITY:p.QUANTITY, CURRENCY_ID:p.CURRENCY_ID||'BRL' });
-        });
-      }
-      if(CLIENT_OPTIONS.hasServices){
-        Object.keys(SELECTED_SERVICES_CATALOG).forEach(function(id){
-          const s=SELECTED_SERVICES_CATALOG[id];
-          rows.push({ PRODUCT_ID:s.ID, PRICE:s.SALE||s.PRICE, QUANTITY:s.QUANTITY, CURRENCY_ID:s.CURRENCY_ID||'BRL' });
-        });
-        MANUAL_SERVICES.forEach(function(s){
-          rows.push({ PRODUCT_NAME:s.NAME, PRICE:s.SALE||s.PRICE, QUANTITY:s.QUANTITY, CURRENCY_ID:s.CURRENCY_ID||'BRL' });
-        });
-      }
-
-      if(!rows.length){ alert('Adicione ao menos um produto ou serviço.'); return; }
-
-      var comments = ''
-        + 'Opções do cliente:\n'
-        + '• Faturamento: '+(CLIENT_OPTIONS.faturamentoUF==='SP'?'São Paulo (SP)':'Outro estado: '+CLIENT_OPTIONS.faturamentoUF)+'\n'
-        + '• Isento de ICMS: '+(CLIENT_OPTIONS.isentoICMS?'Sim':'Não')+'\n\n'
-        + 'Itens desta proposta:\n';
-
-      Object.keys(SELECTED_PRODUCTS).forEach(function(id){
-        const p=SELECTED_PRODUCTS[id];
-        comments += '• PRODUTO — '+p.NAME+' | Venda: '+p.SALE+' | Moeda: '+p.CURRENCY_ID+' | Qtd: '+p.QUANTITY+'\n';
-      });
-      Object.keys(SELECTED_SERVICES_CATALOG).forEach(function(id){
-        const s=SELECTED_SERVICES_CATALOG[id];
-        comments += '• SERVIÇO (catálogo) — '+s.NAME+' | Venda: '+s.SALE+' | Moeda: '+s.CURRENCY_ID+' | Qtd: '+s.QUANTITY+'\n';
-      });
-      MANUAL_SERVICES.forEach(function(s){
-        comments += '• SERVIÇO (manual) — '+s.NAME+' | Venda: '+s.SALE+' | Moeda: '+s.CURRENCY_ID+' | Qtd: '+s.QUANTITY+'\n';
-      });
-
-      const quoteFields={
-        TITLE:'Proposta para negócio #'+SELECTED_DEAL.ID+' - '+(SELECTED_DEAL.TITLE||''),
-        DEAL_ID: SELECTED_DEAL.ID,
-        CURRENCY_ID: SELECTED_DEAL.CURRENCY_ID || 'BRL',
-        PRODUCT_ROWS: rows,
-        COMMENTS: comments
-      };
-      if(SELECTED_DEAL.CONTACT_ID) quoteFields.CONTACT_ID=SELECTED_DEAL.CONTACT_ID;
-      if(SELECTED_DEAL.COMPANY_ID) quoteFields.COMPANY_ID=SELECTED_DEAL.COMPANY_ID;
-
-      document.getElementById('quote-result').innerText='Gerando proposta...';
-
-      BX24.callMethod('crm.quote.add', { fields: quoteFields }, function(res){
-        if(res.error()){
-          document.getElementById('quote-result').innerText='Erro ao gerar proposta: '+res.error();
-          return;
-        }
-        const quoteId = res.data();
-
-        BX24.callMethod('crm.deal.productrows.set', { id: SELECTED_DEAL.ID, rows }, function(){
-          salvarItensNaLista(SELECTED_DEAL.ID, quoteId);
-          createDocumentAccordingToTemplate(CRM_TEMPLATE_ID, SELECTED_DEAL.ID, quoteId, comments);
-        });
-      });
-    }
-
-    function createDocumentAccordingToTemplate(templateId, dealId, quoteId, comments){
-      BX24.callMethod('crm.documentgenerator.template.get', { id: templateId }, function(tplRes){
-        if(tplRes.error()){
-          document.getElementById('quote-result').innerText='Proposta criada (ID '+quoteId+'), mas não consegui ler o template: '+tplRes.error();
-          return;
-        }
-        const tpl=tplRes.data().template || tplRes.data();
-        const tplEntityId = tpl.entityTypeId || tpl.entity_type_id;
-        if(tplEntityId && String(tplEntityId)==='14'){
-          generateDocumentForEntity(templateId, 14, quoteId, quoteId, comments, dealId);
-        } else {
-          generateDocumentForEntity(templateId, ENTITY_TYPE_ID_DEAL, dealId, quoteId, comments, dealId);
-        }
-      });
-    }
-
-    function generateDocumentForEntity(templateId, entityTypeId, entityId, quoteId, comments, dealIdForUpload){
-      BX24.callMethod('crm.documentgenerator.document.add', {
-        templateId, entityTypeId, entityId,
-        values: { QUOTE_ID: quoteId, QUOTE_COMMENTS: comments }
-      }, function(resDoc){
-        if(resDoc.error()){
-          document.getElementById('quote-result').innerText='Proposta criada (ID '+quoteId+'), mas erro ao gerar o documento: '+resDoc.error();
-          return;
-        }
-        const data=resDoc.data();
-        const docId = data.document ? data.document.id : data.id;
-        fetchMetaAndUpload(docId, dealIdForUpload, quoteId);
-      });
-    }
-
-    function fetchMetaAndUpload(docId, dealId, quoteId){
-      BX24.callMethod('crm.documentgenerator.document.get', { id: docId }, function(getRes){
-        if(getRes.error()){
-          document.getElementById('quote-result').innerText='Documento gerado (ID '+docId+'), mas não consegui pegar metadados: '+getRes.error();
-          return;
-        }
-        const doc=getRes.data().document;
-        const title = doc.title || ('Documento '+docId);
-        const number = doc.number || '1';
-        const region = doc.region || 'br';
-
-        BX24.callMethod('crm.documentgenerator.document.enablepublicurl', { id: docId, status:1 }, function(pubRes){
-          if(pubRes.error()){
-            document.getElementById('quote-result').innerText='Documento gerado, mas não consegui habilitar link público: '+pubRes.error();
-            return;
-          }
-          const d=pubRes.data().document || pubRes.data();
-          const publicUrl = d.publicUrl || d.public_url;
-          if(publicUrl){
-            document.getElementById('preview-area').style.display='block';
-            document.getElementById('preview-link').href = publicUrl;
-          }
-
-          getDocumentFileBase64ViaBackend(docId, function(err, base64, filename){
-            if(err){
-              document.getElementById('quote-result').innerText='Documento gerado (ID '+docId+'), mas não consegui baixar para anexar: '+err;
-              return;
-            }
-            BX24.callMethod('crm.documentgenerator.document.upload', {
-              fields: {
-                entityTypeId: ENTITY_TYPE_ID_DEAL,
-                entityId: dealId,
-                title, number, region,
-                fileContent: [filename || (title+'.docx'), base64]
-              }
-            }, function(uploadRes){
-              if(uploadRes.error()){
-                document.getElementById('quote-result').innerText='Proposta criada (ID '+quoteId+'), documento (ID '+docId+') gerado, mas não consegui anexar: '+uploadRes.error();
-                return;
-              }
-              document.getElementById('quote-result').innerText='Proposta criada (ID '+quoteId+') e documento anexado ao negócio #'+dealId+' ✅';
-            });
-          });
-        });
-      });
-    }
-
-    function getDocumentFileBase64ViaBackend(docId, cb){
-      BX24.callMethod('crm.documentgenerator.document.get', { id: docId }, function(getRes2){
-        if(getRes2.error()){ cb(getRes2.error()); return; }
-        const doc2 = getRes2.data().document || getRes2.data();
-        const publicUrl2 = doc2.publicUrl || doc2.public_url;
-        if(!publicUrl2){ cb('Documento não retornou publicUrl.'); return; }
-
-        postJSON(BACKEND_URL, { url: publicUrl2, filename: 'document_'+docId+'.docx' }, function(err, json){
-          if(err){ cb(err); return; }
-          if(json.error){ cb(json.error); return; }
-          cb(null, json.base64, json.filename);
-        });
-      });
-    }
-
-    // ===== WIZARD =====
-    function showStep(n){
-      const wantProd = CLIENT_OPTIONS.hasProducts;
-      const wantSvc  = CLIENT_OPTIONS.hasServices;
-
-      document.querySelector('.step-products').style.display = wantProd ? 'flex' : 'none';
-      document.querySelector('.step-services').style.display = wantSvc ? 'flex' : 'none';
-
-      const activeSteps = [1,2].concat(wantProd?[3]:[]).concat(wantSvc?[4]:[]).concat([5]);
-      if(activeSteps.indexOf(n)===-1) n = activeSteps[0];
-
-      for(var i=1;i<=TOTAL_STEPS;i++){
-        var el=document.getElementById('step-'+i);
-        if(el) el.style.display = (activeSteps.indexOf(i)>-1 && i===n) ? 'block' : 'none';
-      }
-      document.querySelectorAll('.step').forEach(function(el){
-        const idx=Number(el.getAttribute('data-step'));
-        el.classList.toggle('active', idx===n);
-      });
-      if(n===5) updateReview();
-    }
-
-    function updateClienteResumo(){
-      var t = [];
-      t.push('Faturamento: '+(CLIENT_OPTIONS.faturamentoUF==='SP'?'SP':'Outro: '+CLIENT_OPTIONS.faturamentoUF));
-      t.push('Isento: '+(CLIENT_OPTIONS.isentoICMS?'Sim':'Não'));
-      var itens = (CLIENT_OPTIONS.hasProducts?'Produtos':'') + ((CLIENT_OPTIONS.hasProducts && CLIENT_OPTIONS.hasServices)?' + ':'') + (CLIENT_OPTIONS.hasServices?'Serviços':'');
-      t.push('Itens: '+itens);
-      document.getElementById('cliente-resumo').innerText = t.join(' • ');
-    }
-
-    function updateReview(){
-      const dealTxt = SELECTED_DEAL ? ('#'+SELECTED_DEAL.ID+' — '+(SELECTED_DEAL.TITLE||'-')) : '—';
-      const cliTxt  = COMPANY_DATA ? (COMPANY_DATA.TITLE || ('Empresa #'+SELECTED_DEAL.COMPANY_ID)) : '—';
-      const fatTxt  = (CLIENT_OPTIONS.faturamentoUF==='SP' ? 'São Paulo (SP)' : 'Outro: '+CLIENT_OPTIONS.faturamentoUF);
-      const isenTxt = CLIENT_OPTIONS.isentoICMS ? 'Isento de ICMS' : 'Não isento';
-      document.getElementById('rev-deal').innerText = dealTxt;
-      document.getElementById('rev-cliente').innerText = cliTxt;
-      document.getElementById('rev-fat').innerText = fatTxt;
-      document.getElementById('rev-isencao').innerText = isenTxt;
-    }
-
-    function bindWizardNav(){
-      document.querySelectorAll('.btn-next').forEach(function(b){
-        b.addEventListener('click', function(){ showStep(Number(this.getAttribute('data-next'))); });
-      });
-      document.querySelectorAll('.btn-prev').forEach(function(b){
-        b.addEventListener('click', function(){ showStep(Number(this.getAttribute('data-prev'))); });
-      });
-      document.getElementById('btn-reset').addEventListener('click', function(){
-        SELECTED_DEAL=null; COMPANY_DATA=null;
-        CLIENT_OPTIONS={ faturamentoUF:'SP', isentoICMS:false, hasProducts:true, hasServices:true };
-        SELECTED_PRODUCTS={}; SELECTED_SERVICES_CATALOG={}; MANUAL_SERVICES=[];
-        document.getElementById('preview-area').style.display='none';
-        renderManualServiceRows(); renderGroupSummary();
-        showStep(1);
-      });
-
-      // Cliente
-      document.getElementById('opt-sp').addEventListener('change', function(){
-        if(this.checked){ CLIENT_OPTIONS.faturamentoUF='SP'; updateClienteResumo(); }
-      });
-      document.getElementById('opt-outro').addEventListener('change', function(){
-        if(this.checked){ var uf=document.getElementById('fat-uf').value||''; CLIENT_OPTIONS.faturamentoUF=uf||''; updateClienteResumo(); }
-      });
-      document.getElementById('fat-uf').addEventListener('change', function(){
-        if(document.getElementById('opt-outro').checked){ CLIENT_OPTIONS.faturamentoUF=this.value||''; updateClienteResumo(); }
-      });
-      document.getElementById('isento-icms').addEventListener('change', function(){
-        CLIENT_OPTIONS.isentoICMS=this.checked; updateClienteResumo();
-      });
-
-      document.getElementById('toggle-has-products').addEventListener('change', function(){
-        CLIENT_OPTIONS.hasProducts=this.checked; updateClienteResumo();
-        showStep(this.checked ? 3 : (CLIENT_OPTIONS.hasServices? 4 : 2));
-      });
-      document.getElementById('toggle-has-services').addEventListener('change', function(){
-        CLIENT_OPTIONS.hasServices=this.checked; updateClienteResumo();
-        showStep(this.checked ? (CLIENT_OPTIONS.hasProducts? 3 : 4) : (CLIENT_OPTIONS.hasProducts? 3 : 2));
-      });
-
-      // Serviço manual
-      document.getElementById('btn-add-service').addEventListener('click', addManualService);
-    }
-
-    // ===== INIT =====
-    BX24.init(function(){
-      loadListFields(function(){
-        BX24.callMethod('user.current', {}, function(resUser){
-          if(resUser.error()){
-            document.getElementById('user-info').innerText='Erro ao obter usuário: '+resUser.error();
-            loadDeals('');
-            return;
-          }
-          CURRENT_USER = resUser.data();
-          document.getElementById('user-info').innerText =
-            'Logado como: ' + CURRENT_USER.NAME + ' ' + (CURRENT_USER.LAST_NAME || '') + ' (ID ' + CURRENT_USER.ID + ')';
-          loadDeals('');
-        });
-      });
-
-      // Deals
-      document.getElementById('btn-search').addEventListener('click', function(){
-        loadDeals(document.getElementById('search-deal').value);
-      });
-      document.getElementById('search-deal').addEventListener('keyup', function(e){
-        if(e.key==='Enter') loadDeals(this.value);
-      });
-
-      // Produtos
-      document.getElementById('btn-load-products').addEventListener('click', function(){
-        PRODUCT_SEARCH_TEXT=document.getElementById('product-search').value||'';
-        loadProducts(true);
-      });
-      document.getElementById('product-search').addEventListener('keyup', function(e){
-        if(e.key==='Enter'){ PRODUCT_SEARCH_TEXT=this.value||''; loadProducts(true); }
-      });
-      document.getElementById('btn-load-more-products').addEventListener('click', function(){
-        loadProducts(false);
-      });
-
-      // Serviços catálogo
-      document.getElementById('btn-load-services').addEventListener('click', function(){
-        SERVICE_SEARCH_TEXT=document.getElementById('service-search').value||'';
-        loadServices(true);
-      });
-
-      // Documentos
-      document.getElementById('btn-generate').addEventListener('click', generateQuote);
-      document.getElementById('btn-list-templates').addEventListener('click', listarTemplates);
-
-      // Grupos
-      document.getElementById('btn-add-group').addEventListener('click', addNewGroupFromInput);
-      renderGroupChips();
-
-      // Wizard
-      bindWizardNav();
-    });
-  </script>
 </body>
 </html>
